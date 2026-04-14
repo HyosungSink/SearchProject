@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程知识问答搜索引擎</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <section class="hero-card">
+            <div>
+                <h1 class="hero-title">课程知识问答搜索引擎</h1>
+                <p class="hero-subtitle">
+                    基于 Flask + Elasticsearch 的课程问答搜索系统，支持布尔查询、自动补全、历史记录和多阶段排序。
+                    当前结果会先按问题相关性排序，再在每个问题下选择最合适的回答。
+                </p>
+                <div class="hero-highlights">
+                    <span class="hero-chip">多字段检索</span>
+                    <span class="hero-chip">问题级 / 答案级双层评分</span>
+                    <span class="hero-chip">自动补全与历史记录</span>
+                    <span class="hero-chip">可展开评分明细</span>
+                </div>
+            </div>
+            <aside class="hero-panel">
+                <h2>推荐搜索方式</h2>
+                <ul>
+                    <li>直接输入完整问题，如“什么是自然语言处理？”</li>
+                    <li>输入概念组合，如“BERT 双向 语言 表示”</li>
+                    <li>使用布尔逻辑：<code>AND</code>、<code>OR</code>、<code>NOT</code>、<code>()</code></li>
+                </ul>
+            </aside>
+        </section>
+
+        <div class="main-layout">
+            <main class="content-column">
+                <section class="search-panel">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <div class="search-input-wrapper">
+                                <label class="visually-hidden" for="searchInput">搜索问题</label>
+                                <input
+                                    type="text"
+                                    id="searchInput"
+                                    class="search-input"
+                                    placeholder="输入课程问题，例如：什么是自然语言处理？"
+                                    autocomplete="off"
+                                >
+                                <div id="suggestions" class="suggestions"></div>
+                                <div id="historyDropdown" class="history-dropdown">
+                                    <div class="history-header">
+                                        <span>搜索历史</span>
+                                        <span class="clear-history" onclick="clearHistory()">清除</span>
+                                    </div>
+                                    <div id="historyList"></div>
+                                </div>
+                            </div>
+                            <button class="search-button" onclick="doSearch()">搜索</button>
+                        </div>
+                    </div>
+
+                    <div class="helper-row">
+                        <span class="helper-label">逻辑查询：</span>
+                        <span class="syntax-chip">AND</span>
+                        <span class="syntax-chip">OR</span>
+                        <span class="syntax-chip">NOT</span>
+                        <span class="syntax-chip">( ... )</span>
+                    </div>
+
+                    <div id="filterBar" class="panel-toolbar" style="display: none;">
+                        <div class="filter-group">
+                            <label for="categoryFilter">类别</label>
+                            <select id="categoryFilter" onchange="doSearch()">
+                                <option value="">全部类别</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="sizeSelect">每页条数</label>
+                            <select id="sizeSelect" onchange="doSearch()">
+                                <option value="5">5 条</option>
+                                <option value="10">10 条</option>
+                                <option value="15" selected>15 条</option>
+                                <option value="20">20 条</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>
+                                <input type="checkbox" id="showScoreDetail" onchange="toggleScoreDetail()">
+                                显示评分细节
+                            </label>
+                        </div>
+                        <div class="stats">
+                            共 <strong id="totalCount">0</strong> 条结果，
+                            第 <strong id="currentPage">1</strong>/<strong id="totalPages">1</strong> 页
+                        </div>
+                    </div>
+                </section>
+
+                <section class="results-panel">
+                    <div class="results-header">
+                        <div>
+                            <h2 class="results-title">搜索结果</h2>
+                            <p id="resultsSubtitle" class="results-subtitle">根据语义相关性与答案结构进行综合排序</p>
+                        </div>
+                    </div>
+
+                    <div id="results">
+                        <div class="search-tip">
+                            <strong>开始搜索吧</strong>
+                            输入关键词、完整问题，或使用布尔逻辑组合多个概念。
+                            <div class="operators">
+                                支持 <code>AND</code> <code>OR</code> <code>NOT</code> 和 <code>(括号)</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="pagination" class="pagination"></div>
+                </section>
+            </main>
+
+            <aside class="sidebar-card">
+                <h3>
+                    <span>最近搜索</span>
+                    <span class="clear-btn" onclick="clearHistory()">清除</span>
+                </h3>
+                <div id="sidebarHistory">
+                    <div class="empty-history">暂无搜索记录，执行一次搜索后这里会显示最近访问。</div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

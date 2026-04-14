@@ -1,0 +1,1 @@
+"""SearchProject application package."""
